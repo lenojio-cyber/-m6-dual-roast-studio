@@ -1,0 +1,10 @@
+{
+  "name": "M6 DUAL Roast Studio",
+  "short_name": "M6 Roast",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f1eb",
+  "theme_color": "#29251f",
+  "lang": "ja",
+  "description": "M6 DUAL roasting calculator and logbook"
+}

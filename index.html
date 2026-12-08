@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#29251f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="M6 Roast">
+<link rel="manifest" href="manifest.webmanifest"><title>M6 DUAL Roast Studio v2</title>
+<style>
+:root{--bg:#f4f1eb;--paper:#fffefa;--ink:#29251f;--muted:#70695f;--line:#ded8cc;--accent:#8d4c2d;--soft:#eee4d8;--warn:#f8ece8;--green:#edf2eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+header{background:#29251f;color:#fff;padding:20px max(15px,calc((100vw - 1080px)/2)) 17px}.eyebrow{font-size:11px;letter-spacing:.13em;color:#d9b89e;font-weight:700}h1{font-size:27px;margin:5px 0}header p{margin:0;color:#ddd5ca;font-size:13px}
+nav{position:sticky;top:0;z-index:4;display:flex;gap:6px;overflow:auto;padding:9px max(10px,calc((100vw - 1080px)/2));background:#f4f1eb;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fffefa;border-radius:9px;padding:9px 12px;color:var(--muted);font-weight:700}nav button.active{background:var(--accent);color:white;border-color:var(--accent)}
+main{max-width:1080px;margin:auto;padding:15px 16px 60px}.tab{display:none}.tab.active{display:block}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:16px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+button.action{border:0;background:var(--accent);color:#fff;padding:11px 14px;border-radius:9px;font-weight:700}button.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 13px;border-radius:9px;font-weight:650}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.notice{padding:11px 12px;background:#f1e9df;border-left:3px solid var(--accent);border-radius:6px;font-size:13px;margin:10px 0}.notice.warn{background:var(--warn);border-color:#9a382d}.notice.good{background:var(--green);border-color:#496b4d}
+.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.kpi{background:var(--soft);padding:10px;border-radius:10px}.kpi span{display:block;color:var(--muted);font-size:11px}.kpi strong{font-size:19px;color:var(--accent)}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{background:#f5f1e9;color:var(--muted);font-size:11px;position:sticky;top:0}
+tbody tr:nth-child(even){background:#fcfaf6}.tag{font-size:10px;padding:2px 6px;border-radius:5px;background:#eee;color:#555}.tag.estimate{background:#f8ead9;color:#8d4c2d}.tag.manual{background:#e8edf4;color:#35506e}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .card{height:fit-content}.metric{font-variant-numeric:tabular-nums}
+@media(max-width:650px){main{padding:10px}.card{padding:13px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{display:block}h1{font-size:24px}}
+</style></head>
+<body>
+<header><div class="eyebrow">KALEIDO SNIPER M6 DUAL · HIBEAN</div><h1>M6 DUAL Roast Studio <span style="font-size:13px;color:#d9b89e">v2</span></h1><p>過去の実測ログ・訂正版マスター・36条件表を統合した焙煎設計ツール</p></header>
+<nav>
+<button class="active" data-tab="build">自動プロファイル</button><button data-tab="logs">過去ログ・記録</button><button data-tab="manual">詳細手順</button><button data-tab="data">データ管理</button>
+</nav>
+<main>
+<section id="build" class="tab active">
+<div class="card">
+<h2>焙煎条件を入力</h2>
+<div class="grid">
+<div><label>生豆投入量（200〜400g）</label><input id="weight" type="number" min="200" max="400" step="1" value="250"></div>
+<div><label>目標焙煎度</label><select id="level"><option value="light">浅煎り</option><option value="medium" selected>中煎り</option><option value="city">シティ</option></select></div>
+<div><label>精製方法</label><select id="process"><option>ウォッシュド</option><option>ナチュラル</option><option>ハニー</option><option>アナエロビック</option><option>不明・その他</option></select></div>
+<div><label>生豆名・品種</label><input id="bean" placeholder="例：エクアドル ゲイシャ"></div>
+<div><label>ソーキング時間</label><select id="soak"><option value="120" selected>120秒（基準）</option><option value="90">90秒（比較試験）</option></select></div>
+<div><label>1ハゼ後の開発時間</label><select id="dev"><option value="55">浅煎り検証基準：55秒</option><option value="85" selected>中煎り基準：85秒</option><option value="120">シティ基準：120秒</option><option value="manual">手動指定</option></select></div>
+<div id="manualDevWrap" style="display:none"><label>手動開発時間（秒）</label><input id="manualDev" type="number" min="30" max="240" value="85"></div>
+<div><label>予熱ドラム回転</label><input value="100%（訂正版基準）" disabled></div>
+</div>
+<div class="notice warn"><b>数値の位置づけ：</b>このアプリは、250g訂正版マスターを運用基準にし、投入量・焙煎度別の36条件表を補正に使います。200〜400gの中間重量は線形補間による<strong>計算推定値</strong>です。すべての重量・豆で実証済みの最適値ではありません。焙煎中は時刻より実測BT/RoR・豆の状態を優先してください。</div>
+<div class="actions"><button class="action" id="calculate">プロファイルを計算</button><button class="secondary" id="print">印刷・PDF保存</button></div>
+</div>
+<div id="result" class="card">
+<h2>計算結果</h2><p class="small">条件を入力して「プロファイルを計算」を押してください。</p>
+</div>
+</section>
+
+<section id="logs" class="tab">
+<div class="card"><h2>発見済みの過去実測ログ</h2>
+<p class="small">ファイル内のイベント時刻・BT・投入量・焙煎後重量を抽出。味の評価は別途試飲結果を入力してください。</p>
+<div class="tablewrap"><table><thead><tr><th>日付</th><th>投入量</th><th>焙煎後</th><th>TP</th><th>DE</th><th>1ハゼ</th><th>Drop</th><th>減量率</th></tr></thead><tbody id="historicRows"></tbody></table></div>
+</div>
+<div class="card"><h2>自分の焙煎ログを追加</h2><div class="grid">
+<div><label>日付</label><input id="ldate" type="date"></div><div><label>豆名</label><input id="lbean"></div>
+<div><label>投入量（g）</label><input id="lin" type="number" step=".1"></div><div><label>焙煎後（g）</label><input id="lout" type="number" step=".1"></div>
+<div><label>1ハゼ（mm:ss）</label><input id="lfc" placeholder="例 7:16"></div><div><label>1ハゼBT（℃）</label><input id="lfcbt" type="number" step=".1"></div>
+<div><label>Drop（mm:ss）</label><input id="ldrop" placeholder="例 8:13"></div><div><label>Drop BT（℃）</label><input id="ldropbt" type="number" step=".1"></div>
+<div><label>ソーキング（秒）</label><input id="lsoak" type="number" value="120"></div><div><label>焙煎度</label><select id="llevel"><option>浅煎り</option><option selected>中煎り</option><option>シティ</option></select></div>
+</div><label style="margin-top:10px">カッピング・豆色・改善メモ</label><textarea id="lnote" rows="3"></textarea><div class="actions"><button class="action" id="saveLog">ログを保存</button><button class="secondary" id="exportLogs">ログCSV出力</button></div><div id="userLogs"></div>
+</div></section>
+
+<section id="manual" class="tab">
+<div class="card"><h2>運用の前提・採用した資料</h2>
+<ul>
+<li><b>250g浅煎り訂正版マスター：</b>2分ソーキング中HP 0%、Fan 20〜25%。投入後Drumは80%固定。2:00からHPを戻す。今回のアプリの操作基準。</li>
+<li><b>36条件表：</b>150/250/350/450g、浅煎り・中煎り・シティのTS・BT目標・FC/Drop温度とイベントHP/Fan/Drumを重量・焙煎度補正に使用。</li>
+<li><b>実測統合資料：</b>2026/8/20〜21の3CSVではFCs 499〜518秒、Drop 715〜891秒、開発199〜392秒。ただしCSVにHP/Fan/Drum実測値は入っていないため、操作値の根拠にはしない。</li>
+<li><b>近年のHIBEAN JSON：</b>200g前後・約356gなどの実測BT・イベントと、一部HP/Fan設定変更を参照。これらは今回の250gマスターとは別プロファイルとしてログに保存。</li>
+</ul>
+<div class="notice warn">資料間には異なるプロファイルがあります。特に旧36条件表の投入時HP値と、250g訂正版の「ソーキング中HP 0%」は一致しません。このアプリでは訂正版の2分ソーキングを優先し、36条件表のHP値は投入量・焙煎度の補正情報として限定的に使用します。</div></div>
+<div class="two">
+<div class="card"><h2>1. 焙煎前の準備</h2><ol><li>生豆重量を正確に計量し、豆名・精製・密度などを記録。</li><li>排気経路、チャフ受け、冷却トレイを確認。</li><li>予熱TSを設定。資料の重量別TSは150g 190℃、250g 195℃、350g 200℃、450g 205℃。200〜400gは補間値。</li><li>メーカー指定の予熱時間・安全手順を優先。予熱時Drum 100%を基準にする。</li><li>投入時BTは資料の目安範囲を確認。TSと投入時BTは同じ数値ではない。</li></ol></div>
+<div class="card"><h2>2. 投入〜ソーキング</h2><ol><li>豆投入と同時にタイマー開始。</li><li>基準は120秒。HP 0%、Fanは20〜25%を目安、Drumは80%（訂正版）。</li><li>90秒条件は比較試験用。120秒と比較する場合、同じ豆・同じ重量・同じ焙煎度で行う。</li><li>TP時刻・TP BTを記録。ソーキング中にHPを加えない。</li><li>設定値はアプリの計算表で確認し、HIBEANで手動設定。</li></ol></div>
+<div class="card"><h2>3. 2分後〜乾燥・メイラード</h2><ol><li>2:00でHPを戻す。250g浅煎り訂正版は80%、2:30で90%、3:00で90%。</li><li>以降、HPを段階的に下げ、Fanを段階的に上げる。急なFan上昇で熱量が落ちないかRoRを確認。</li><li>黄変は固定時刻で決めず、色と香りで判定し、実際の時刻をログに記録。</li><li>BT/RoRの傾きが目標から外れた場合、予定時刻より実測を優先。</li></ol></div>
+<div class="card"><h2>4. 1ハゼ〜ドロップ</h2><ol><li>1ハゼ開始を音で確認し、時刻とBTを記録。予想時刻に合わせて決め打ちしない。</li><li>浅煎りの検証初期値は40〜70秒、中煎り70〜100秒、シティ100〜140秒。選択値はその範囲の代表値。</li><li>FC後のRoRは滑らかに下降させる。クラッシュ（急落）や終盤の再加速を避ける。</li><li>Dropは開発時間だけでなくBT、RoR、香り、豆色で判断。</li><li>排出後すぐに冷却。冷却後重量・豆色・カッピング結果を記録。</li></ol></div>
+</div>
+<div class="card"><h2>5. 焙煎中の修正ルール</h2><table><thead><tr><th>症状</th><th>次回の見直し</th></tr></thead><tbody>
+<tr><td>2分後にRoR回復不足</td><td>2:00〜3:00のHPを+5〜10%。ソーキング中は変更しない</td></tr>
+<tr><td>DEが遅くRoRも低い</td><td>2:00〜5:00のHPを+5%程度。後半まで高火力を引っ張らない</td></tr>
+<tr><td>1ハゼ前RoRが高い</td><td>1ハゼ60〜90秒前からHP低下を前倒し</td></tr>
+<tr><td>1ハゼ直後RoRが2未満</td><td>1ハゼ前のHPを少し残す。急激な火力カットを避ける</td></tr>
+<tr><td>1ハゼ後RoRが5以上で高止まり</td><td>1ハゼ前からHPを下げ、Fan増加も段階的に検討</td></tr>
+</tbody></table><p class="small">RoR値はBTセンサー・平滑化条件・豆・投入量に依存します。数値だけで自動操作しないでください。</p></div>
+</section>
+
+<section id="data" class="tab">
+<div class="card"><h2>保存・バックアップ</h2><p>ログはこのブラウザ内に保存されます。iPhoneとPCの自動同期はありません。JSONでバックアップし、もう一方の端末で読み込んでください。</p>
+<div class="actions"><button class="action" id="backup">全データをJSON保存</button><label class="secondary" style="display:inline-flex;align-items:center;cursor:pointer">JSONを読み込む<input id="restore" type="file" accept=".json,application/json" style="display:none"></label><button class="secondary" id="clearAll">この端末の保存データを削除</button></div>
+<h3>iPhone・PCで使うための公開手順</h3><ol><li>ZIPを解凍し、中のファイルをすべて同じフォルダに置く。</li><li>HTTPS対応の静的ホスティング（例：Netlify DropやGitHub Pages）にフォルダ内のファイルをアップロード。</li><li>発行されたHTTPS URLをiPhone・PC両方で開く。</li><li>iPhoneはSafariの共有メニュー →「ホーム画面に追加」。PCはChrome/Edgeのインストール操作から追加。</li></ol>
+<div class="notice warn">HTML単体を「ファイル」アプリのプレビューで開くだけでは、PWAや端末間共有URLとしての動作は保証されません。ZIP一式をHTTPSで公開してください。</div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), STORE='m6roaststudio_v2';
+let store={logs:[]};try{store={...store,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){}
+const anchors=[150,250,350,450];
+const target={
+ light:{ts:[190,195,200,205],charge:[115,130,135,140],bottom:[86,89,91.5,94],fc:[178.5,178.5,178.5,178.5],drop:[200,200.5,201,201],dev:[65,65,65,65],fcWindow:[[390,450],[450,510],[480,540],[510,570]]},
+ medium:{ts:[190,195,200,205],charge:[115,130,135,140],bottom:[86,89,91.5,94],fc:[181.5,181.5,181.5,181.5],drop:[207,207,207,207],dev:[85,85,85,85],fcWindow:[[430,490],[450,510],[480,540],[510,570]]},
+ city:{ts:[190,195,200,205],charge:[115,130,135,140],bottom:[86,89,91.5,94],fc:[183.5,183.5,183.5,183.5],drop:[214,214.5,215,215],dev:[120,120,120,120],fcWindow:[[450,510],[480,540],[510,570],[540,600]]}
+};
+// Corrected 250g Light master schedule; levels and load corrections are explicitly estimated overlays.
+const light250=[
+ [0,0,20,80,'投入・ソーキング'],[30,0,20,80,'初期熱移動'],[60,0,22,80,'TP確認'],[90,0,25,80,'回復準備'],[120,80,30,80,'ソーキング終了・加熱復帰'],
+ [150,90,35,80,'乾燥立ち上げ'],[180,90,40,80,'乾燥'],[210,85,45,80,'DEへ'],[240,80,50,80,'メイラード'],[270,75,55,80,'甘さ形成'],
+ [300,70,60,80,'熱量整理'],[330,65,65,80,'1ハゼへ'],[360,60,70,80,'熱量整理'],[390,50,75,80,'1ハゼ前'],[420,40,80,80,'熱量削減'],[450,30,85,80,'1ハゼ接近']
+];
+function interp(arr,w){if(w<=150)return arr[0];for(let i=0;i<3;i++)if(w<=anchors[i+1]){let t=(w-anchors[i])/(anchors[i+1]-anchors[i]);return arr[i]+(arr[i+1]-arr[i])*t}return arr[3]}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function fmt(v,n=1){return Number(v).toFixed(n)}
+function fmtTime(s){let m=Math.floor(s/60),ss=Math.round(s%60);return m+':'+String(ss).padStart(2,'0')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function selectedDev(level){let v=$('dev').value;if(v==='manual')return clamp(Number($('manualDev').value)||85,30,240);return Number(v)}
+function makeProfile(){
+ const w=clamp(Number($('weight').value)||250,200,400), level=$('level').value, soak=Number($('soak').value), p=target[level], dev=selectedDev(level);
+ const weightOffset=interp([-10,0,5,10],w);
+ const levelOffset={light:0,medium:5,city:10}[level];
+ const ts=interp(p.ts,w), charge=interp(p.charge,w), bottom=interp(p.bottom,w), fc=interp(p.fc,w), drop=interp(p.drop,w);
+ const fcRange=[interp(p.fcWindow.map(a=>a[0]),w),interp(p.fcWindow.map(a=>a[1]),w)];
+ const fcMid=(fcRange[0]+fcRange[1])/2;
+ // 250g訂正版の2分ソークを基準に、90秒の場合は加熱復帰点を30秒前へ移動。
+ const rows=[];
+ const timeScale=fcMid/480; // 250g基準の1C目安8:00に対する時間スケール
+ const soakEnd=soak;
+ function baseAt(v){
+   if(v<=0)return light250[0];
+   if(v>=450)return light250[light250.length-1];
+   let lo=light250.filter(x=>x[0]<=v).slice(-1)[0],hi=light250.find(x=>x[0]>v);
+   if(!hi)return lo;
+   let f=(v-lo[0])/(hi[0]-lo[0]);
+   return [v,lo[1]+(hi[1]-lo[1])*f,lo[2]+(hi[2]-lo[2])*f,80,'段階補間'];
+ }
+ const lastElapsed=soakEnd+(450-120)*timeScale;
+ for(let elapsed=0;elapsed<=lastElapsed;elapsed+=30){
+   if(elapsed<soakEnd){
+     const fan=elapsed<60?20:(elapsed<90?22:25);
+     rows.push({time:elapsed,hp:0,fan,drum:80,event:'ソーキング',kind:'fixed'});
+   }else{
+     const virtual=120+(elapsed-soakEnd)/timeScale,base=baseAt(virtual);
+     const hp=base[1]+weightOffset+levelOffset;
+     rows.push({time:elapsed,hp:clamp(Math.round(hp),0,100),fan:clamp(Math.round(base[2]),0,100),drum:80,event:base[4],kind:'estimate'});
+   }
+ }
+ if(rows[rows.length-1].time<lastElapsed){
+   const virtual=450,base=baseAt(virtual);
+   rows.push({time:Math.round(lastElapsed),hp:clamp(Math.round(base[1]+weightOffset+levelOffset),0,100),fan:base[2],drum:80,event:base[4],kind:'estimate'});
+ }
+ // FC event is manual trigger; post-FC settings are relative.
+ const post=[
+  [0, level==='light'?20:level==='medium'?25:30,90,80,'1ハゼ開始（実際の発生時に適用）'],
+  [15,level==='light'?15:level==='medium'?20:25,95,80,'1ハゼ+15秒'],
+  [30,level==='light'?10:level==='medium'?15:20,100,80,'1ハゼ+30秒'],
+  [45,level==='light'?5:level==='medium'?10:15,100,80,'1ハゼ+45秒'],
+  [dev,0,100,80,'Drop目安']
+ ];
+ const rows10=[];
+ // 10-second CSV schedule, 0-1C target time with interpolated control values.
+ const endPre=Math.max(240,Math.round(fcMid));
+ for(let t=0;t<=endPre;t+=10){
+   let a=rows.filter(x=>x.time<=t).slice(-1)[0]||rows[0],b=rows.find(x=>x.time>t)||a;
+   let f=b.time===a.time?0:(t-a.time)/(b.time-a.time);
+   let hp=a.hp+(b.hp-a.hp)*f,fan=a.fan+(b.fan-a.fan)*f,drum=80;
+   rows10.push([t,Math.round(hp),Math.round(fan),drum,t<soak?'ソーキング':(a.event||'前半')]);
+ }
+ const summary={w,level,soak,dev,ts,charge,bottom,fc,drop,fcMid,fcRange,weightOffset,levelOffset,rows,post,rows10,bean:$('bean').value,process:$('process').value};
+ window.currentProfile=summary;
+ renderProfile(summary);
+}
+function renderProfile(p){
+ const levelName={light:'浅煎り',medium:'中煎り',city:'シティ'}[p.level];
+ const result=$('result');
+ result.innerHTML=`<h2>計算結果 <span class="pill">${levelName}</span></h2>
+ <div class="kpis">
+ <div class="kpi"><span>投入量</span><strong>${fmt(p.w,0)}g</strong></div>
+ <div class="kpi"><span>予熱TS目安</span><strong>${fmt(p.ts,1)}℃</strong></div>
+ <div class="kpi"><span>投入BT目安</span><strong>${fmt(p.charge,1)}℃</strong></div>
+ <div class="kpi"><span>BTボトム目標</span><strong>${fmt(p.bottom,1)}℃</strong></div>
+ <div class="kpi"><span>1ハゼBT目標</span><strong>${fmt(p.fc,1)}℃</strong></div>
+ <div class="kpi"><span>Drop BT目標</span><strong>${fmt(p.drop,1)}℃</strong></div>
+ <div class="kpi"><span>1ハゼ時刻の参考窓</span><strong>${fmtTime(p.fcRange[0])}–${fmtTime(p.fcRange[1])}</strong></div>
+ <div class="kpi"><span>開発時間設定</span><strong>${p.dev}秒</strong></div></div>
+ <div class="notice warn"><b>必ず確認：</b>TS・投入BT・BTボトム・FC BT・Drop BT・1ハゼ時刻はマスター表を補間した目標／参考値です。特に200〜400gの中間重量とMedium/CityのイベントHP補正は計算推定です。機械への自動送信は行いません。</div>
+ <h3>HIBEANイベント表（基準時刻・手動イベント）</h3><p class="small">HP＝火力、Fan＝排気、Drum＝ドラム回転。ソーキングは${p.soak}秒。1ハゼ行以降は実際の1ハゼ開始を起点に操作してください。</p>
+ <div class="tablewrap"><table><thead><tr><th>時刻目安</th><th>工程</th><th>HP %</th><th>Fan %</th><th>Drum %</th><th>区分</th></tr></thead><tbody>
+ ${p.rows.map(r=>`<tr><td>${fmtTime(r.time)}</td><td>${esc(r.event)}</td><td>${r.hp}</td><td>${r.fan}</td><td>${r.drum}</td><td><span class="tag ${r.kind==='fixed'?'manual':'estimate'}">${r.kind==='fixed'?'訂正版固定':'補間推定'}</span></td></tr>`).join('')}
+ ${p.post.map(r=>`<tr><td>1C + ${r[0]}s</td><td>${esc(r[4])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="tag manual">相対イベント</span></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="actions"><button class="action" id="csvProfile">10秒間隔CSV出力</button><button class="secondary" id="copyProfile">要約をコピー</button></div>
+ <h3>この条件の操作要点</h3><ul>
+ <li>予熱：TS ${fmt(p.ts,1)}℃を参考にし、予熱時Drum 100%。投入後はDrum 80%を基準。</li>
+ <li>投入〜${p.soak}秒：HP 0%、Fan 20〜25%、Drum 80%。</li>
+ <li>ソーキング終了：重量補正と焙煎度補正を加えたHPへ戻す。実測RoRの回復を確認。</li>
+ <li>黄変・1ハゼは時刻で決め打ちせず、実際の豆色・音でイベントを記録。</li>
+ <li>1ハゼ後は${p.dev}秒を試験上の目安にし、RoRと香味を見てDrop。</li></ul>`;
+ $('csvProfile').onclick=()=>{
+   let data=[['time_sec_or_FC_relative','HP_power_percent','Fan_percent','Drum_percent','note'],...p.rows10];
+   for(let t=0;t<=p.dev;t+=10){
+     let a=p.post.filter(x=>x[0]<=t).slice(-1)[0]||p.post[0],b=p.post.find(x=>x[0]>t)||a;
+     let f=b[0]===a[0]?0:(t-a[0])/(b[0]-a[0]);
+     data.push(['FC+'+t,Math.round(a[1]+(b[1]-a[1])*f),Math.round(a[2]+(b[2]-a[2])*f),80,'1ハゼ開始からの相対秒']);
+   }
+   download('M6DUAL_'+p.w+'g_'+p.level+'_profile_10s.csv',csv(data))
+ };
+ $('copyProfile').onclick=()=>{let s=`M6 DUAL ${p.w}g ${levelName}\nTS ${fmt(p.ts)}℃ / Charge BT ${fmt(p.charge)}℃ / BT bottom ${fmt(p.bottom)}℃\nFC BT ${fmt(p.fc)}℃ / Drop BT ${fmt(p.drop)}℃\nSoak ${p.soak}s / FC window ${fmtTime(p.fcRange[0])}-${fmtTime(p.fcRange[1])} / Development ${p.dev}s\nHP/Fan/Drum values are calculated design estimates; confirm against live BT/RoR.`;navigator.clipboard?.writeText(s).then(()=>alert('要約をコピーしました。')).catch(()=>alert(s))};
+}
+function csv(rows){return '\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
+function download(name,content,type='text/csv'){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+function showTab(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));})}
+const historic=[
+ {date:'2026/12/07',in:336.5,out:285.0,tp:'0:54',de:'4:49',fc:'7:53',fcBT:188.4,drop:'9:12',dropBT:197.8},
+ {date:'2026/11/20',in:202,out:172.8,tp:'0:42',de:'5:56',fc:'7:02',fcBT:172.0,drop:'8:32',dropBT:187.3},
+ {date:'2026/11/13',in:201.5,out:174.5,tp:'0:48',de:'5:33',fc:'7:16',fcBT:177.9,drop:'8:13',dropBT:188.9},
+ {date:'2026/11/07',in:198.7,out:174,tp:'0:50',de:'6:04',fc:'7:22',fcBT:181.6,drop:'8:05',dropBT:192.9},
+ {date:'2026/10/03',in:356.5,out:301,tp:'0:48',de:'6:45',fc:'9:30',fcBT:184.7,drop:'12:03',dropBT:205.1},
+ {date:'2026/09/29',in:250,out:210,tp:'0:48',de:'6:01',fc:'8:14',fcBT:178.8,drop:'9:25',dropBT:188.7},
+ {date:'2026/08/20',in:330.5,out:280.5,tp:'0:44',de:'4:46',fc:'7:12',fcBT:185.2,drop:'11:08',dropBT:204.4},
+ {date:'2026/07/23',in:238.5,out:null,tp:'0:42',de:'4:14',fc:'6:17',fcBT:181.4,drop:'8:31',dropBT:190.8}
+];
+function renderHistoric(){$('historicRows').innerHTML=historic.map(x=>`<tr><td>${x.date}</td><td>${x.in}g</td><td>${x.out??'—'}g</td><td>${x.tp}</td><td>${x.de}</td><td>${x.fc} / ${x.fcBT}℃</td><td>${x.drop} / ${x.dropBT}℃</td><td>${x.out?fmt((x.in-x.out)/x.in*100,1)+'%':'—'}</td></tr>`).join('')}
+function renderUserLogs(){$('userLogs').innerHTML=store.logs.length?'<h3>保存したログ</h3>'+store.logs.map(l=>`<div class="notice"><b>${esc(l.date)} ${esc(l.bean)}</b> · ${esc(l.in)}g → ${esc(l.out)}g · FC ${esc(l.fc)} · Drop ${esc(l.drop)}<br>${esc(l.note)}</div>`).join(''):'<p class="small">登録ログはまだありません。</p>'}
+$('calculate').onclick=makeProfile;
+$('dev').onchange=()=>{$('manualDevWrap').style.display=$('dev').value==='manual'?'block':'none'};
+$('print').onclick=()=>window.print();
+$('saveLog').onclick=()=>{let l={date:$('ldate').value,bean:$('lbean').value,in:Number($('lin').value),out:Number($('lout').value),fc:$('lfc').value,fcBT:$('lfcbt').value,drop:$('ldrop').value,dropBT:$('ldropbt').value,soak:$('lsoak').value,level:$('llevel').value,note:$('lnote').value};if(!l.in||!l.date){alert('日付と投入量を入力してください');return}store.logs.push(l);localStorage.setItem(STORE,JSON.stringify(store));renderUserLogs();alert('保存しました')};
+$('exportLogs').onclick=()=>download('M6DUAL_user_logs.csv',csv([['date','bean','in_g','out_g','FC','FC_BT','Drop','Drop_BT','soak_sec','level','note'],...store.logs.map(l=>[l.date,l.bean,l.in,l.out,l.fc,l.fcBT,l.drop,l.dropBT,l.soak,l.level,l.note])]));
+$('backup').onclick=()=>download('M6DUAL_backup.json',JSON.stringify(store,null,2),'application/json');
+$('restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.logs))throw Error();store=x;localStorage.setItem(STORE,JSON.stringify(store));renderUserLogs();alert('読み込みました')}catch(err){alert('このアプリのJSONバックアップを選択してください')}e.target.value=''};
+$('clearAll').onclick=()=>{if(confirm('このブラウザ内のログを削除しますか？')){store={logs:[]};localStorage.setItem(STORE,JSON.stringify(store));renderUserLogs()}};
+$('ldate').value=new Date().toISOString().slice(0,10);
+showTab();renderHistoric();renderUserLogs();makeProfile();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
